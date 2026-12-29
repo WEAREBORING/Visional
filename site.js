@@ -1,4 +1,4 @@
-/* Visional site.js v0.8: attribuutmodules. Bron: site/site.js in de repo, lijst in docs/site-code.md. Elke module start alleen als zijn data-v-attribuut op de pagina staat. */
+/* Visional site.js v0.9: attribuutmodules. Bron: site/site.js in de repo, lijst in docs/site-code.md. Elke module start alleen als zijn data-v-attribuut op de pagina staat. */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -398,4 +398,134 @@
       });
     });
   }
+
+  /* data-v-carrousel: schermvullende carrousel (template Projecten (concept)). De rij scrolt zelf (scroll-snap in de class),
+     deze module voegt de pijlen, de teller "01 / 03" en toetsenbord toe. data-v-carrousel="wrap" op het blok, "track" op de
+     rij (anders de Webflow-lijst .w-dyn-items), "prev", "next" en "teller". Minder dan 2 beelden: pijlen en teller weg;
+     geen beelden: hele blok weg. Een fout hier stopt de andere modules niet. */
+  each('[data-v-carrousel="wrap"]', function (wrap) {
+    try {
+      var track = wrap.querySelector('[data-v-carrousel="track"]') || wrap.querySelector('.w-dyn-items');
+      var items = track ? [].filter.call(track.children, function (el) { return el.nodeType === 1; }) : [];
+      var prev = wrap.querySelector('[data-v-carrousel="prev"]');
+      var next = wrap.querySelector('[data-v-carrousel="next"]');
+      var teller = wrap.querySelector('[data-v-carrousel="teller"]');
+      if (!items.length) { wrap.style.display = 'none'; return; }
+      if (items.length < 2) { [prev, next, teller].forEach(function (el) { if (el) el.style.display = 'none'; }); return; }
+      var n = items.length, nu = -1, raf = 0;
+      function twee(x) { return (x < 10 ? '0' : '') + x; }
+      function huidige() { var w = track.clientWidth || 1; return clamp(Math.round(track.scrollLeft / w), 0, n - 1); }
+      function toon() {
+        raf = 0;
+        var i = huidige();
+        if (i === nu) return;
+        nu = i;
+        if (teller) teller.textContent = twee(i + 1) + ' / ' + twee(n);
+        items.forEach(function (it, k) { it.setAttribute('aria-hidden', String(k !== i)); });
+      }
+      function ga(i) {
+        i = ((i % n) + n) % n;
+        track.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: reduce.matches ? 'auto' : 'smooth' });
+      }
+      wrap.setAttribute('role', 'region');
+      wrap.setAttribute('aria-roledescription', 'carrousel');
+      if (!wrap.getAttribute('aria-label')) wrap.setAttribute('aria-label', 'Projectbeelden');
+      if (teller) teller.setAttribute('aria-live', 'polite');
+      items.forEach(function (it, k) { it.setAttribute('role', 'group'); it.setAttribute('aria-label', (k + 1) + ' / ' + n); });
+      [[prev, -1], [next, 1]].forEach(function (b) {
+        if (!b[0]) return;
+        b[0].setAttribute('role', 'button');
+        b[0].setAttribute('tabindex', '0');
+        b[0].addEventListener('click', function (e) { e.preventDefault(); ga(huidige() + b[1]); });
+        b[0].addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ga(huidige() + b[1]); }
+        });
+      });
+      track.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(toon); }, { passive: true });
+      window.addEventListener('resize', function () { nu = -1; toon(); });
+      toon();
+    } catch (err) { if (window.console) console.warn('data-v-carrousel', err); }
+  });
+
+  /* data-v-plattegronden: plattegronden per woning of per verdieping (template Projecten (concept)). Drie Webflow-lijsten op
+     hetzelfde referentieveld, in dezelfde volgorde: "lagen" (per item een tekst "bouwlaag" en "nummer"), "info" (titel en
+     tekst) en "plannen" (beeld). De module zet de items op volgorde van data-v-plattegronden-volgorde (op het item in "lagen"),
+     groepeert per bouwlaag tot één rij met huisnummerknoppen en toont alleen info en plan van de gekozen woning. Een item
+     zonder huisnummer wordt als hele rij een knop (per verdieping). Geen items: hele blok weg. */
+  each('[data-v-plattegronden="wrap"]', function (wrap) {
+    try {
+      function kids(el) { return el ? [].filter.call(el.children, function (c) { return c.nodeType === 1; }) : []; }
+      function lijst(naam) {
+        var el = wrap.querySelector('[data-v-plattegronden="' + naam + '"]');
+        return el && !el.classList.contains('w-dyn-items') ? (el.querySelector('.w-dyn-items') || el) : el;
+      }
+      var lagen = lijst('lagen');
+      var rijen = kids(lagen), infos = kids(lijst('info')), plannen = kids(lijst('plannen'));
+      if (!rijen.length) { wrap.style.display = 'none'; return; }
+      function tekst(rij, naam) { var el = rij.querySelector('[data-v-plattegronden="' + naam + '"]'); return el ? el.textContent.trim() : ''; }
+      var rijClass = rijen[0].className;
+      var voorbeeldLaag = rijen[0].querySelector('[data-v-plattegronden="bouwlaag"]');
+      var voorbeeldNr = rijen[0].querySelector('[data-v-plattegronden="nummer"]');
+      var laagClass = voorbeeldLaag ? voorbeeldLaag.className.replace(/\bw-dyn-bind-empty\b/g, '').trim() : '';
+      var nrClass = voorbeeldNr ? voorbeeldNr.className.replace(/\bw-dyn-bind-empty\b/g, '').trim() : '';
+      var data = rijen.map(function (rij, i) {
+        var v = parseFloat(rij.getAttribute('data-v-plattegronden-volgorde'));
+        return { i: i, laag: tekst(rij, 'bouwlaag'), nr: tekst(rij, 'nummer'), v: isNaN(v) ? i : v };
+      }).sort(function (a, b) { return a.v - b.v || a.i - b.i; });
+      var groepen = [], perLaag = {};
+      data.forEach(function (d) {
+        if (!perLaag.hasOwnProperty(d.laag)) { perLaag[d.laag] = { laag: d.laag, items: [] }; groepen.push(perLaag[d.laag]); }
+        perLaag[d.laag].items.push(d);
+      });
+      var knoppen = [];
+      function kies(d) {
+        knoppen.forEach(function (k) { k.b.setAttribute('aria-pressed', String(k.d.i === d.i)); });
+        infos.forEach(function (el, k) { el.style.display = k === d.i ? 'block' : 'none'; });
+        plannen.forEach(function (el, k) { el.style.display = k === d.i ? 'block' : 'none'; });
+      }
+      function knop(d, cls, soort, label) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.setAttribute('data-v-plattegronden', soort);
+        b.setAttribute('aria-pressed', 'false');
+        if (label) b.setAttribute('aria-label', label);
+        b.addEventListener('click', function () { kies(d); });
+        knoppen.push({ b: b, d: d });
+        return b;
+      }
+      var frag = document.createDocumentFragment();
+      groepen.forEach(function (g) {
+        var rij;
+        if (g.items.length === 1 && !g.items[0].nr) {
+          // Per verdieping: de hele rij is de knop
+          rij = knop(g.items[0], rijClass, 'laagknop');
+          var s = document.createElement('span');
+          s.className = laagClass;
+          s.textContent = g.laag;
+          rij.appendChild(s);
+        } else {
+          rij = document.createElement('div');
+          rij.className = rijClass;
+          var l = document.createElement('span');
+          l.className = laagClass;
+          l.textContent = g.laag;
+          var nrs = document.createElement('span');
+          nrs.setAttribute('data-v-plattegronden', 'nummers');
+          g.items.forEach(function (d) {
+            var b = knop(d, nrClass, 'nummer', (d.nr || d.laag) + (g.laag && d.nr ? ', ' + g.laag : ''));
+            b.textContent = d.nr || d.laag;
+            nrs.appendChild(b);
+          });
+          rij.appendChild(l);
+          rij.appendChild(nrs);
+        }
+        rij.setAttribute('role', 'listitem');
+        frag.appendChild(rij);
+      });
+      lagen.innerHTML = '';
+      lagen.appendChild(frag);
+      kies(data[0]);
+    } catch (err) { if (window.console) console.warn('data-v-plattegronden', err); }
+  });
 })();

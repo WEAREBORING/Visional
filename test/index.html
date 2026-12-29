@@ -31,6 +31,14 @@
   .reviews_nav { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
   .reviews_nav-button { display: flex; width: 3rem; height: 3rem; align-items: center; justify-content: center; border-radius: 99rem; background: #032c52; color: #fff; cursor: pointer; }
   .embed_frame { display: block; width: 100%; border: 0; height: 20rem; }
+  :root { --_theme---accent--base: #346dee; --_theme---text--inverse: #fff; }
+  .project-carrousel_venster { max-width: 30rem; }
+  .project-carrousel_lijst { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .project-carrousel_item { flex: 0 0 100%; height: 6rem; scroll-snap-align: start; background: #e6eaee; }
+  .pl_laag { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-top: 1px solid #e6eaee; }
+  .pl_nummer { display: flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border: 1px solid #abb9c6; border-radius: 99rem; }
+  .pl_info, .pl_plan { display: none; }
+  .pl_info:first-child, .pl_plan:first-child { display: block; }
   #results { position: fixed; right: 0; top: 0; z-index: 9; background: #fff; border: 1px solid #ccc; padding: 0.5rem; font: 0.75rem monospace; max-width: 22rem; pointer-events: none; opacity: 0.9; }
   .pass { color: green; } .fail { color: red; }
 </style>
@@ -89,6 +97,20 @@
     <h2>Rich text kop</h2><p>Alinea met <a href="#">een link</a>.</p><h3>Subkop</h3><ul><li>Een</li><li>Twee</li></ul><p>Laatste alinea.</p>
   </div>
   <div style="height: 150vh"></div>
+</section>
+
+<section>
+  <h2>Carrousel</h2>
+  <div class="project-carrousel_component" data-v-carrousel="wrap" id="c1"><div class="project-carrousel_venster"><div class="w-dyn-list"><div role="list" class="project-carrousel_lijst w-dyn-items" data-v-carrousel="track"><div role="listitem" class="project-carrousel_item w-dyn-item">Beeld 1</div><div role="listitem" class="project-carrousel_item w-dyn-item">Beeld 2</div><div role="listitem" class="project-carrousel_item w-dyn-item">Beeld 3</div></div></div></div><div class="project-carrousel_balk"><div data-v-carrousel="teller">01 / 03</div><a data-v-carrousel="prev" type="button" aria-label="Vorig beeld">&larr;</a> <a data-v-carrousel="next" type="button" aria-label="Volgend beeld">&rarr;</a></div></div>
+  <div class="project-carrousel_component" data-v-carrousel="wrap" id="c2"><div class="project-carrousel_venster"><div class="w-dyn-list"><div role="list" class="project-carrousel_lijst w-dyn-items" data-v-carrousel="track"><div role="listitem" class="project-carrousel_item w-dyn-item">Beeld 1</div></div></div></div><div class="project-carrousel_balk"><div data-v-carrousel="teller">01 / 03</div><a data-v-carrousel="prev" type="button" aria-label="Vorig beeld">&larr;</a> <a data-v-carrousel="next" type="button" aria-label="Volgend beeld">&rarr;</a></div></div>
+  <div class="project-carrousel_component" data-v-carrousel="wrap" id="c3"><div class="project-carrousel_venster"><div class="w-dyn-list"><div class="w-dyn-empty">Geen beelden</div></div></div><div class="project-carrousel_balk"><div data-v-carrousel="teller">01 / 03</div><a data-v-carrousel="prev" type="button" aria-label="Vorig beeld">&larr;</a> <a data-v-carrousel="next" type="button" aria-label="Volgend beeld">&rarr;</a></div></div>
+</section>
+
+<section>
+  <h2>Plattegronden</h2>
+  <div data-v-plattegronden="wrap" id="p1"><div><h3>Plattegronden</h3><div class="w-dyn-list"><div role="list" class="pl_lagen w-dyn-items" data-v-plattegronden="lagen"><div role="listitem" class="pl_laag w-dyn-item" data-v-plattegronden-volgorde="3"><div class="pl_bouwlaag" data-v-plattegronden="bouwlaag">Begane grond</div><div class="pl_nummer" data-v-plattegronden="nummer">3C</div></div><div role="listitem" class="pl_laag w-dyn-item" data-v-plattegronden-volgorde="1"><div class="pl_bouwlaag" data-v-plattegronden="bouwlaag">Begane grond</div><div class="pl_nummer" data-v-plattegronden="nummer">3A</div></div><div role="listitem" class="pl_laag w-dyn-item" data-v-plattegronden-volgorde="4"><div class="pl_bouwlaag" data-v-plattegronden="bouwlaag">Verdieping</div><div class="pl_nummer" data-v-plattegronden="nummer">4A</div></div><div role="listitem" class="pl_laag w-dyn-item" data-v-plattegronden-volgorde="2"><div class="pl_bouwlaag" data-v-plattegronden="bouwlaag">Begane grond</div><div class="pl_nummer" data-v-plattegronden="nummer">3B</div></div></div></div><div class="w-dyn-list"><div role="list" class="w-dyn-items" data-v-plattegronden="info"><div role="listitem" class="pl_info w-dyn-item">info 3C</div><div role="listitem" class="pl_info w-dyn-item">info 3A</div><div role="listitem" class="pl_info w-dyn-item">info 4A</div><div role="listitem" class="pl_info w-dyn-item">info 3B</div></div></div></div><div class="w-dyn-list" data-v-plattegronden="plannen"><div role="list" class="w-dyn-items"><div role="listitem" class="pl_plan w-dyn-item">plan 3C</div><div role="listitem" class="pl_plan w-dyn-item">plan 3A</div><div role="listitem" class="pl_plan w-dyn-item">plan 4A</div><div role="listitem" class="pl_plan w-dyn-item">plan 3B</div></div></div></div>
+  <div data-v-plattegronden="wrap" id="p2"><div><h3>Plattegronden</h3><div class="w-dyn-list"><div role="list" class="pl_lagen w-dyn-items" data-v-plattegronden="lagen"><div role="listitem" class="pl_laag w-dyn-item" data-v-plattegronden-volgorde="2"><div class="pl_bouwlaag" data-v-plattegronden="bouwlaag">Eerste verdieping</div><div class="pl_nummer w-dyn-bind-empty" data-v-plattegronden="nummer"></div></div><div role="listitem" class="pl_laag w-dyn-item" data-v-plattegronden-volgorde="1"><div class="pl_bouwlaag" data-v-plattegronden="bouwlaag">Begane grond</div><div class="pl_nummer w-dyn-bind-empty" data-v-plattegronden="nummer"></div></div></div></div><div class="w-dyn-list"><div role="list" class="w-dyn-items" data-v-plattegronden="info"><div role="listitem" class="pl_info w-dyn-item">info Eerste verdieping</div><div role="listitem" class="pl_info w-dyn-item">info Begane grond</div></div></div></div><div class="w-dyn-list" data-v-plattegronden="plannen"><div role="list" class="w-dyn-items"><div role="listitem" class="pl_plan w-dyn-item">plan Eerste verdieping</div><div role="listitem" class="pl_plan w-dyn-item">plan Begane grond</div></div></div></div>
+  <div data-v-plattegronden="wrap" id="p3"><div class="w-dyn-list"><div class="w-dyn-empty">Geen</div></div></div>
 </section>
 
 <section id="forms">
@@ -179,6 +201,32 @@
   ok(Math.abs(parseFloat(cs('h3', 'margin-top')) - 1.5 * root) < 0.1 && Math.abs(parseFloat(cs('p', 'font-size')) - 0.9 * root) < 0.1, 'rich text: h3-marge 1.5rem en p 0.9rem');
   ok(cs('a', 'color') === 'rgb(36, 101, 237)' && cs('a', 'text-decoration-line') === 'underline', 'rich text: link cobalt en onderstreept');
   ok(Math.abs(parseFloat(cs('ul', 'padding-left')) - 2 * root) < 0.1 && cs('li:last-child', 'margin-bottom') === '0px', 'rich text: lijst inspringing 2rem, laatste li zonder marge');
+
+  // Carrousel
+  function wacht(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var c1 = document.getElementById('c1'), ct = c1.querySelector('[data-v-carrousel="teller"]'), cp = c1.querySelector('[data-v-carrousel="prev"]'), cn = c1.querySelector('[data-v-carrousel="next"]'), ci = c1.querySelectorAll('.project-carrousel_item');
+  ok(ct.textContent === '01 / 03' && cp.getAttribute('role') === 'button' && cn.tabIndex === 0, 'carrousel: teller 01 / 03, pijlen zijn knoppen');
+  ok(ci[0].getAttribute('aria-hidden') === 'false' && ci[1].getAttribute('aria-hidden') === 'true' && c1.getAttribute('aria-roledescription') === 'carrousel', 'carrousel: alleen het eerste beeld zichtbaar voor schermlezers');
+  cn.click(); await wacht(900); ok(ct.textContent === '02 / 03' && ci[1].getAttribute('aria-hidden') === 'false', 'carrousel: volgende naar 02 / 03');
+  key(cp, 'Enter'); await wacht(900); ok(ct.textContent === '01 / 03', 'carrousel: Enter op vorige terug naar 01 / 03');
+  cp.click(); await wacht(900); ok(ct.textContent === '03 / 03', 'carrousel: vorige bij het eerste beeld gaat naar het laatste');
+  cn.click(); await wacht(900); ok(ct.textContent === '01 / 03', 'carrousel: volgende bij het laatste beeld gaat naar het eerste');
+  var c2 = document.getElementById('c2');
+  ok(c2.querySelector('[data-v-carrousel="next"]').style.display === 'none' && c2.querySelector('[data-v-carrousel="teller"]').style.display === 'none' && c2.style.display === '', 'carrousel: één beeld, geen pijlen en geen teller');
+  ok(document.getElementById('c3').style.display === 'none', 'carrousel: geen beelden, blok verborgen');
+
+  // Plattegronden
+  var p1 = document.getElementById('p1'), rows = p1.querySelectorAll('[data-v-plattegronden="lagen"] > *'), nrs = p1.querySelectorAll('[data-v-plattegronden="nummer"]');
+  var vis = function (box, sel) { return [].filter.call(box.querySelectorAll(sel), function (el) { return getComputedStyle(el).display !== 'none'; }).map(function (el) { return el.textContent; }).join(','); };
+  ok(rows.length === 2 && rows[0].textContent.indexOf('Begane grond') === 0 && [].map.call(nrs, function (b) { return b.textContent; }).join(',') === '3A,3B,3C,4A', 'plattegronden: per bouwlaag één rij, huisnummers op volgorde');
+  ok(nrs[0].tagName === 'BUTTON' && nrs[0].getAttribute('aria-pressed') === 'true' && nrs[0].className === 'pl_nummer' && rows[0].getAttribute('role') === 'listitem', 'plattegronden: eerste woning gekozen, knoppen houden de Webflow-class');
+  ok(vis(p1, '.pl_info') === 'info 3A' && vis(p1, '.pl_plan') === 'plan 3A', 'plattegronden: alleen info en plan van 3A zichtbaar');
+  nrs[2].click(); ok(vis(p1, '.pl_info') === 'info 3C' && vis(p1, '.pl_plan') === 'plan 3C' && nrs[2].getAttribute('aria-pressed') === 'true' && nrs[0].getAttribute('aria-pressed') === 'false', 'plattegronden: klik op 3C toont 3C');
+  ok(getComputedStyle(nrs[2]).backgroundColor !== getComputedStyle(nrs[0]).backgroundColor, 'plattegronden: gekozen huisnummer valt op (site.css)');
+  var p2 = document.getElementById('p2'), lk = p2.querySelectorAll('[data-v-plattegronden="laagknop"]');
+  ok(lk.length === 2 && lk[0].textContent === 'Begane grond' && lk[0].getAttribute('aria-pressed') === 'true' && vis(p2, '.pl_plan') === 'plan Begane grond', 'plattegronden per verdieping: rij is de knop, laagste volgorde eerst');
+  lk[1].click(); ok(vis(p2, '.pl_info') === 'info Eerste verdieping', 'plattegronden per verdieping: klik toont die verdieping');
+  ok(document.getElementById('p3').style.display === 'none', 'plattegronden: geen items, blok verborgen');
 
   var fails = out.filter(function (r) { return !r[0]; }).length;
   document.getElementById('results').innerHTML = '<b>' + (out.length - fails) + '/' + out.length + ' ok' + (reduced ? ' (reduced motion)' : '') + '</b><br>' +

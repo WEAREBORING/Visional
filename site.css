@@ -1,4 +1,4 @@
-/* Visional site.css v1.4: fluid root, globale resets, rich text en module-stijlen. Alleen wat Webflow niet zelf kan. Bron: site/site.css in de repo (docs/site-code.md). Niet aanpassen zonder het contract bij te werken. */
+/* Visional site.css v1.5: fluid root, globale resets, rich text en module-stijlen. Alleen wat Webflow niet zelf kan. Bron: site/site.css in de repo (docs/site-code.md). Niet aanpassen zonder het contract bij te werken. */
 /* Fluid root: 1rem schaalt mee met de viewport (gelijk aan de huidige visional.nl) */
 :root {
   --fluid-from-0: 11; --fluid-to-0: 15; --fluid-vw-from-0: calc(1 / 100); --fluid-vw-to-0: calc(479 / 100);
@@ -46,3 +46,11 @@ html { font-size: calc(var(--fluid-max) * 1rem); }
 
 /* Toegankelijkheid: zichtbare focus voor toetsenbordgebruikers. Eén regel voor alle elementen; Webflow kan dit alleen per class */
 :focus-visible { outline: 2px solid var(--_theme---action--primary); outline-offset: 2px; }
+
+/* data-v-plattegronden: knoppen die site.js maakt (template Projecten (concept)). :where houdt de specificiteit laag, zodat de
+   Webflow-classes (huisnummer-pil, rij) de vorm bepalen; alleen de knop-standaarden en de gekozen staat komen hier. */
+:where([data-v-plattegronden="nummer"], [data-v-plattegronden="laagknop"]) { font: inherit; color: inherit; background: transparent; cursor: pointer; }
+:where([data-v-plattegronden="laagknop"]) { width: 100%; text-align: left; border-left: 0; border-right: 0; border-bottom: 0; }
+[data-v-plattegronden="nummers"] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+[data-v-plattegronden="nummer"][aria-pressed="true"] { background-color: var(--_theme---accent--base); border-color: var(--_theme---accent--base); color: var(--_theme---text--inverse); }
+[data-v-plattegronden="laagknop"][aria-pressed="true"] { color: var(--_theme---accent--base); }
