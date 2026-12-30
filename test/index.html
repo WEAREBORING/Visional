@@ -113,6 +113,24 @@
   <div data-v-plattegronden="wrap" id="p3"><div class="w-dyn-list"><div class="w-dyn-empty">Geen</div></div></div>
 </section>
 
+<section id="projecten" data-v-projecten>
+  <h1 class="projecten_titel">Projecten<sup class="projecten_aantal" data-v-projecten-aantal>30</sup></h1>
+  <div class="projecten_filters" role="group" aria-label="Filter op type project" style="display:flex;overflow-x:auto;width:9rem;white-space:nowrap">
+    <button type="button" class="projecten_filter-actief" data-filter="alles" aria-pressed="true">Alles</button>
+    <div class="projecten_filter-cms w-dyn-list"><div role="list" class="projecten_filter-lijst w-dyn-items">
+      <div role="listitem" class="projecten_filter-item w-dyn-item"><button type="button" class="projecten_filter" aria-pressed="false" data-filter="nieuwbouw">Nieuwbouw</button></div>
+      <div role="listitem" class="projecten_filter-item w-dyn-item"><button type="button" class="projecten_filter" aria-pressed="false" data-filter="transformatie">Transformatie</button></div>
+    </div></div>
+  </div>
+  <div class="w-dyn-list"><div role="list" class="projecten_lijst w-dyn-items">
+    <div role="listitem" class="projecten_item w-dyn-item"><a class="projecten_link" data-type="monumenten" href="#">A</a></div>
+    <div role="listitem" class="projecten_item w-dyn-item"><a class="projecten_link" data-type="nieuwbouw" href="#">B</a></div>
+    <div role="listitem" class="projecten_item w-dyn-item"><a class="projecten_link" data-type="transformatie" href="#">C</a></div>
+    <div role="listitem" class="projecten_item w-dyn-item"><a class="projecten_link" data-type="transformatie" href="#">D</a></div>
+    <div role="listitem" class="projecten_item w-dyn-item"><a class="projecten_link" data-type="" href="#">E</a></div>
+  </div></div>
+</section>
+
 <section id="forms">
   <section data-v-form-name="contactformulier | Makelaars" data-v-form-redirect="/bedankt-voor-je-interesse-makelaars"><form id="f1" data-name="Contactformulier"></form></section>
   <section data-v-form-name="Lead" data-v-form-redirect=""><form id="f2" data-name="Contactformulier"></form></section>
@@ -227,6 +245,16 @@
   ok(lk.length === 2 && lk[0].textContent === 'Begane grond' && lk[0].getAttribute('aria-pressed') === 'true' && vis(p2, '.pl_plan') === 'plan Begane grond', 'plattegronden per verdieping: rij is de knop, laagste volgorde eerst');
   lk[1].click(); ok(vis(p2, '.pl_info') === 'info Eerste verdieping', 'plattegronden per verdieping: klik toont die verdieping');
   ok(document.getElementById('p3').style.display === 'none', 'plattegronden: geen items, blok verborgen');
+
+  // Projectenoverzicht
+  var pr = document.getElementById('projecten'), pa = pr.querySelector('[data-v-projecten-aantal]'), pk = pr.querySelectorAll('[data-filter]'), pv = function () { return [].map.call(pr.querySelectorAll('.projecten_item'), function (i) { return i.hidden ? 0 : 1; }).join(''); };
+  ok(pa.textContent === '5' && pv() === '11111', 'projecten: aantal telt alle tegels (5)');
+  pk[2].click(); ok(pa.textContent === '2' && pv() === '00110', 'projecten: filter Transformatie toont 2 tegels');
+  ok(pk[2].className === 'projecten_filter-actief' && pk[2].getAttribute('aria-pressed') === 'true' && pk[0].className === 'projecten_filter' && pk[0].getAttribute('aria-pressed') === 'false', 'projecten: gekozen knop krijgt projecten_filter-actief');
+  pk[0].click(); ok(pa.textContent === '5' && pv() === '11111', 'projecten: Alles toont weer alles, ook zonder type');
+  var prij = pr.querySelector('[role="group"]');
+  ok(prij.hasAttribute('data-meer'), 'projecten: smalle filterrij krijgt data-meer');
+  prij.scrollLeft = 10000; prij.dispatchEvent(new Event('scroll')); ok(!prij.hasAttribute('data-meer'), 'projecten: aan het eind geen data-meer');
 
   var fails = out.filter(function (r) { return !r[0]; }).length;
   document.getElementById('results').innerHTML = '<b>' + (out.length - fails) + '/' + out.length + ' ok' + (reduced ? ' (reduced motion)' : '') + '</b><br>' +

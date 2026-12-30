@@ -1,4 +1,4 @@
-/* Visional site.js v0.9: attribuutmodules. Bron: site/site.js in de repo, lijst in docs/site-code.md. Elke module start alleen als zijn data-v-attribuut op de pagina staat. */
+/* Visional site.js v1.0: attribuutmodules. Bron: site/site.js in de repo, lijst in docs/site-code.md. Elke module start alleen als zijn data-v-attribuut op de pagina staat. */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -527,5 +527,51 @@
       lagen.appendChild(frag);
       kies(data[0]);
     } catch (err) { if (window.console) console.warn('data-v-plattegronden', err); }
+  });
+
+  /* data-v-projecten: filters en aantal op het projectenoverzicht (section_projecten op /projecten). Filterknoppen hebben
+     data-filter ("alles" of de slug van een projecttype uit de collectie Projecttypen), elke tegel (projecten_link) heeft
+     data-type met de slug van zijn projecttype. De gekozen knop krijgt de class projecten_filter-actief, de andere
+     projecten_filter. [data-v-projecten-aantal] toont het aantal zichtbare projecten. Op de telefoon scrolt de filterrij
+     opzij; zolang er rechts nog filters staan, krijgt de rij data-meer (vervaging in site.css). Een fout hier stopt de
+     andere modules niet. */
+  each('[data-v-projecten]', function (sectie) {
+    try {
+      var knoppen = sectie.querySelectorAll('[data-filter]');
+      var tegels = sectie.querySelectorAll('[data-type]');
+      var aantal = sectie.querySelector('[data-v-projecten-aantal]');
+      var rij = knoppen.length ? knoppen[0].closest('[role="group"]') : null;
+      var vak = function (t) { return t.closest('.w-dyn-item') || t; };
+      var tel = function () {
+        if (!aantal) return;
+        var n = 0;
+        [].forEach.call(tegels, function (t) { if (!vak(t).hidden) n++; });
+        aantal.textContent = n;
+      };
+      [].forEach.call(knoppen, function (knop) {
+        knop.addEventListener('click', function () {
+          var f = knop.getAttribute('data-filter');
+          [].forEach.call(knoppen, function (k) {
+            var aan = k === knop;
+            k.setAttribute('aria-pressed', String(aan));
+            k.className = aan ? 'projecten_filter-actief' : 'projecten_filter';
+          });
+          [].forEach.call(tegels, function (t) {
+            vak(t).hidden = !(f === 'alles' || t.getAttribute('data-type') === f);
+          });
+          tel();
+        });
+      });
+      tel();
+      if (rij) {
+        var meer = function () {
+          if (rij.scrollWidth - rij.clientWidth - rij.scrollLeft > 4) rij.setAttribute('data-meer', '');
+          else rij.removeAttribute('data-meer');
+        };
+        rij.addEventListener('scroll', meer, { passive: true });
+        window.addEventListener('resize', meer);
+        meer();
+      }
+    } catch (err) { if (window.console) console.warn('data-v-projecten', err); }
   });
 })();

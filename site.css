@@ -1,4 +1,4 @@
-/* Visional site.css v1.5: fluid root, globale resets, rich text en module-stijlen. Alleen wat Webflow niet zelf kan. Bron: site/site.css in de repo (docs/site-code.md). Niet aanpassen zonder het contract bij te werken. */
+/* Visional site.css v1.6: fluid root, globale resets, rich text en module-stijlen. Alleen wat Webflow niet zelf kan. Bron: site/site.css in de repo (docs/site-code.md). Niet aanpassen zonder het contract bij te werken. */
 /* Fluid root: 1rem schaalt mee met de viewport (gelijk aan de huidige visional.nl) */
 :root {
   --fluid-from-0: 11; --fluid-to-0: 15; --fluid-vw-from-0: calc(1 / 100); --fluid-vw-to-0: calc(479 / 100);
@@ -54,3 +54,14 @@ html { font-size: calc(var(--fluid-max) * 1rem); }
 [data-v-plattegronden="nummers"] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
 [data-v-plattegronden="nummer"][aria-pressed="true"] { background-color: var(--_theme---accent--base); border-color: var(--_theme---accent--base); color: var(--_theme---text--inverse); }
 [data-v-plattegronden="laagknop"][aria-pressed="true"] { color: var(--_theme---accent--base); }
+
+/* Projectenoverzicht (section_projecten): op de telefoon scrolt de filterrij opzij zonder scrollbalk; zolang er rechts nog
+   filters staan (data-meer, gezet door site.js data-v-projecten) vervaagt de rechterrand. */
+@media (max-width: 767px) {
+  .projecten_filters { scrollbar-width: none; }
+  .projecten_filters::-webkit-scrollbar { display: none; }
+  .projecten_filters[data-meer] {
+    -webkit-mask-image: linear-gradient(to right, var(--_theme---text--primary) calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, var(--_theme---text--primary) calc(100% - 3rem), transparent);
+  }
+}
