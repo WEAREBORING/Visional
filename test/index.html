@@ -131,6 +131,12 @@
   </div></div>
 </section>
 
+<section id="video">
+  <div style="width:400px;height:225px;position:relative"><video id="v1" muted loop playsinline data-v-video="data:video/mp4,liggend" data-v-video-mobiel="data:video/mp4,staand" style="width:100%;height:100%;object-fit:cover"></video></div>
+  <div id="v2box" style="width:200px;height:400px;position:relative"><video id="v2" muted loop playsinline data-v-video="data:video/mp4,liggend" data-v-video-mobiel="data:video/mp4,staand" style="width:100%;height:100%;object-fit:cover"></video></div>
+  <div style="width:200px;height:400px;position:relative"><video id="v3" muted loop playsinline data-v-video="data:video/mp4,liggend" data-v-video-mobiel="" style="width:100%;height:100%;object-fit:cover"></video></div>
+</section>
+
 <section id="forms">
   <section data-v-form-name="contactformulier | Makelaars" data-v-form-redirect="/bedankt-voor-je-interesse-makelaars"><form id="f1" data-name="Contactformulier"></form></section>
   <section data-v-form-name="Lead" data-v-form-redirect=""><form id="f2" data-name="Contactformulier"></form></section>
@@ -255,6 +261,19 @@
   var prij = pr.querySelector('[role="group"]');
   ok(prij.hasAttribute('data-meer'), 'projecten: smalle filterrij krijgt data-meer');
   prij.scrollLeft = 10000; prij.dispatchEvent(new Event('scroll')); ok(!prij.hasAttribute('data-meer'), 'projecten: aan het eind geen data-meer');
+
+  // Headervideo: staande versie in een staand vak
+  var v1 = document.getElementById('v1'), v2 = document.getElementById('v2'), v3 = document.getElementById('v3');
+  if (reduced) {
+    ok(!v1.getAttribute('src') && !v2.getAttribute('src') && !v3.getAttribute('src'), 'video: reduced motion, geen video (poster blijft)');
+  } else {
+    ok(v1.getAttribute('src') === 'data:video/mp4,liggend', 'video: liggend vak krijgt de liggende versie');
+    ok(v2.getAttribute('src') === 'data:video/mp4,staand', 'video: staand vak krijgt data-v-video-mobiel');
+    ok(v3.getAttribute('src') === 'data:video/mp4,liggend', 'video: lege data-v-video-mobiel, altijd de liggende versie');
+    var v2box = document.getElementById('v2box'); v2box.style.width = '400px'; v2box.style.height = '225px';
+    window.dispatchEvent(new Event('resize')); await new Promise(function (r) { setTimeout(r, 400); });
+    ok(v2.getAttribute('src') === 'data:video/mp4,liggend', 'video: na draaien naar liggend wisselt de video mee');
+  }
 
   var fails = out.filter(function (r) { return !r[0]; }).length;
   document.getElementById('results').innerHTML = '<b>' + (out.length - fails) + '/' + out.length + ' ok' + (reduced ? ' (reduced motion)' : '') + '</b><br>' +

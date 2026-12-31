@@ -1,4 +1,4 @@
-/* Visional site.js v1.0: attribuutmodules. Bron: site/site.js in de repo, lijst in docs/site-code.md. Elke module start alleen als zijn data-v-attribuut op de pagina staat. */
+/* Visional site.js v1.1: attribuutmodules. Bron: site/site.js in de repo, lijst in docs/site-code.md. Elke module start alleen als zijn data-v-attribuut op de pagina staat. */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -150,13 +150,33 @@
 
   /* data-v-video: achtergrondvideo (Section - Hero Home). De URL staat in data-v-video en niet in src, met autoplay eraf: zo speelt
      de Designer hem niet af (geluid, half gevuld); daar staat de poster eronder. Hier zetten we muted als property, dan pas src.
-     Bij prefers-reduced-motion blijft de poster staan. */
+     Bij prefers-reduced-motion blijft de poster staan.
+     data-v-video-mobiel (optioneel): staande versie voor een staand vak (breedte gedeeld door hoogte onder 0,8, zoals een telefoon).
+     Leeg of afwezig: altijd data-v-video. Draait iemand zijn scherm of verandert het venster, dan wisselt de video mee. */
   each('video[data-v-video]', function (v) {
-    if (reduce.matches) return;
-    v.muted = true;
-    v.src = v.getAttribute('data-v-video');
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {});
+    try {
+      if (reduce.matches) return;
+      var liggend = v.getAttribute('data-v-video');
+      var staand = v.getAttribute('data-v-video-mobiel');
+      var kies = function () {
+        if (!staand) return liggend;
+        var w = v.clientWidth || window.innerWidth, h = v.clientHeight || window.innerHeight;
+        return h && w / h < 0.8 ? staand : liggend;
+      };
+      var zet = function () {
+        var src = kies();
+        if (!src || v.getAttribute('src') === src) return;
+        v.muted = true;
+        v.src = src;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      };
+      zet();
+      if (staand) {
+        var wacht;
+        window.addEventListener('resize', function () { clearTimeout(wacht); wacht = setTimeout(zet, 250); });
+      }
+    } catch (err) { console.warn('data-v-video', err); }
   });
 
   /* data-v-parallax: achtergrond schuift mee bij scrollen (Section - Hero Home), zoals live data-parallax met GSAP.
